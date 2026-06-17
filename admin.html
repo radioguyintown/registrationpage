@@ -1,0 +1,1471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+        <title>Admin Dashboard - Digital Nasional Berhad</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --primary: #1a56db;
+            --primary-dark: #1642c0;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --radius: 10px;
+            --shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+            --green: #16a34a;
+            --green-bg: #dcfce7;
+            --amber: #d97706;
+            --amber-bg: #fef3c7;
+            --blue: #2563eb;
+            --blue-bg: #dbeafe;
+            --red: #dc2626;
+            --red-bg: #fee2e2;
+            --gray-bg: #f1f5f9;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 20px;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .header-left .logo {
+            height: 44px;
+            width: auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: transparent;
+            border-radius: 0;
+        }
+        .header-left .logo svg {
+            height: 44px;
+            width: auto;
+        }
+
+        .header-left h1 {
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+        }
+
+        .header-left .subtitle {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 1px;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .stats {
+            display: flex;
+            gap: 8px;
+        }
+
+        .stat-badge {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            background: var(--gray-bg);
+        }
+        .stat-badge.registered {
+            background: var(--amber-bg);
+            color: var(--amber);
+        }
+        .stat-badge.accepted {
+            background: var(--blue-bg);
+            color: var(--blue);
+        }
+        .stat-badge.logged-off {
+            background: var(--gray-bg);
+            color: var(--text-muted);
+        }
+
+        .btn-refresh {
+            padding: 8px 16px;
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            background: var(--card);
+            font-size: 13px;
+            font-weight: 500;
+            font-family: inherit;
+            cursor: pointer;
+            color: var(--text);
+            transition: background 0.2s;
+        }
+        .btn-refresh:hover {
+            background: var(--bg);
+        }
+        .btn-refresh:active {
+            transform: scale(0.97);
+        }
+
+        /* Alert */
+        .alert {
+            display: none;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 16px;
+            text-align: center;
+        }
+        .alert.success {
+            display: block;
+            background: var(--green-bg);
+            color: var(--green);
+            border: 1px solid #bbf7d0;
+        }
+        .alert.error {
+            display: block;
+            background: var(--red-bg);
+            color: var(--red);
+            border: 1px solid #fecaca;
+        }
+
+        /* Table */
+        .table-wrapper {
+            background: var(--card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            min-width: 1100px;
+        }
+
+        thead {
+            background: #f8fafc;
+            border-bottom: 2px solid var(--border);
+        }
+
+        thead th {
+            padding: 10px 12px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            color: var(--text-muted);
+        }
+
+        tbody tr {
+            border-bottom: 1px solid var(--border);
+            transition: background 0.15s;
+        }
+        tbody tr:hover {
+            background: #fafbff;
+        }
+        tbody tr:last-child {
+            border-bottom: none;
+        }
+        tbody td {
+            padding: 10px 12px;
+            vertical-align: middle;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            white-space: normal;
+        }
+
+        .guest-name {
+            font-weight: 600;
+        }
+        .guest-id {
+            font-size: 11px;
+            color: var(--text-muted);
+            font-family: monospace;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: capitalize;
+        }
+        .status-badge.registered {
+            background: var(--amber-bg);
+            color: var(--amber);
+        }
+        .status-badge.accepted {
+            background: var(--blue-bg);
+            color: var(--blue);
+        }
+        .status-badge.logged-off {
+            background: var(--gray-bg);
+            color: var(--text-muted);
+        }
+
+        .timestamp {
+            font-size: 12px;
+            color: var(--text);
+        }
+
+        .remark-cell {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .actions {
+            display: flex;
+            gap: 4px;
+            flex-wrap: wrap;
+        }
+
+        .btn-action {
+            padding: 5px 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: opacity 0.15s, transform 0.1s;
+        }
+        .btn-action:active {
+            transform: scale(0.95);
+        }
+        .btn-action:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-accept {
+            background: var(--blue-bg);
+            color: var(--blue);
+        }
+        .btn-accept:hover:not(:disabled) {
+            background: #bfdbfe;
+        }
+        .btn-logoff {
+            background: var(--green-bg);
+            color: var(--green);
+        }
+        /* ─── Accept Confirmation Modal ──────────────────── */
+        .accept-modal .modal {
+            max-width: 500px;
+        }
+
+        .accept-modal .guest-summary {
+            background: #f8fafc;
+            border-radius: 8px;
+            padding: 14px 16px;
+            margin-bottom: 16px;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .accept-modal .guest-summary strong {
+            font-weight: 600;
+        }
+
+        .accept-modal .reminder-list {
+            list-style: none;
+            padding: 0;
+            margin: 0 0 16px 0;
+        }
+
+        .accept-modal .reminder-list li {
+            padding: 8px 12px 8px 32px;
+            position: relative;
+            font-size: 13px;
+            line-height: 1.5;
+            color: var(--text);
+            border-radius: 6px;
+            margin-bottom: 4px;
+        }
+
+        .accept-modal .reminder-list li::before {
+            content: '⚠️';
+            position: absolute;
+            left: 8px;
+            top: 8px;
+            font-size: 14px;
+        }
+
+        .accept-modal .reminder-list li:nth-child(1) { background: #fef3c7; }
+        .accept-modal .reminder-list li:nth-child(2) { background: #fef3c7; }
+        .accept-modal .reminder-list li:nth-child(3) { background: #dbeafe; }
+
+        .accept-modal .form-group textarea {
+            min-height: 60px;
+        }
+
+        .accept-modal .modal-footer {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 16px;
+            padding-top: 14px;
+            border-top: 1px solid var(--border);
+        }
+
+        .btn-confirm-accept {
+            padding: 9px 24px;
+            border: none;
+            border-radius: 8px;
+            background: #16a34a;
+            font-size: 13px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            color: #fff;
+            transition: background 0.2s;
+        }
+        .btn-confirm-accept:hover {
+            background: #15803d;
+        }
+        .btn-confirm-accept:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .btn-confirm-accept.loading .spinner {
+            display: block;
+        }
+        .btn-confirm-accept.loading .btn-text {
+            display: none;
+        }
+        .btn-confirm-accept .spinner {
+            display: none;
+            width: 16px;
+            height: 16px;
+            border: 2.5px solid rgba(255,255,255,0.3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+            margin: 0 auto;
+        }
+        .btn-edit {
+            background: #ede9fe;
+            color: #7c3aed;
+        }
+        .btn-edit:hover:not(:disabled) {
+            background: #ddd6fe;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 48px 20px;
+            color: var(--text-muted);
+        }
+        .empty-state svg {
+            width: 48px;
+            height: 48px;
+            fill: #cbd5e1;
+            margin-bottom: 12px;
+        }
+        .empty-state h3 {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 4px;
+        }
+        .empty-state p {
+            font-size: 14px;
+        }
+
+        .loading-overlay {
+            text-align: center;
+            padding: 48px 20px;
+            color: var(--text-muted);
+        }
+
+        .spinner {
+            width: 32px;
+            height: 32px;
+            border: 3px solid var(--border);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+            margin: 0 auto 12px;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* ─── Modal ─────────────────────────────────────────── */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.45);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            backdrop-filter: blur(2px);
+        }
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--card);
+            border-radius: 14px;
+            box-shadow: 0 16px 48px rgba(0, 0, 0, 0.18);
+            width: 100%;
+            max-width: 520px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 28px 28px 20px;
+            animation: modalIn 0.2s ease-out;
+        }
+
+        @keyframes modalIn {
+            from {
+                transform: translateY(12px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .modal-close {
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 8px;
+            background: var(--gray-bg);
+            font-size: 18px;
+            line-height: 1;
+            cursor: pointer;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.15s;
+        }
+        .modal-close:hover {
+            background: var(--border);
+        }
+
+        .modal .form-group {
+            margin-bottom: 14px;
+        }
+        .modal .form-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 4px;
+        }
+        .modal .form-group input,
+        .modal .form-group select,
+        .modal .form-group textarea {
+            width: 100%;
+            padding: 9px 12px;
+            font-size: 14px;
+            font-family: inherit;
+            border: 1.5px solid var(--border);
+            border-radius: 7px;
+            background: #fff;
+            color: var(--text);
+            transition: border-color 0.2s;
+        }
+        .modal .form-group input:focus,
+        .modal .form-group select:focus,
+        .modal .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(26, 86, 219, 0.10);
+        }
+        .modal .form-group textarea {
+            resize: vertical;
+            min-height: 60px;
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+        }
+
+        .btn-cancel {
+            padding: 9px 20px;
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            background: var(--card);
+            font-size: 13px;
+            font-weight: 500;
+            font-family: inherit;
+            cursor: pointer;
+            color: var(--text);
+        }
+        .btn-cancel:hover {
+            background: var(--bg);
+        }
+
+        .btn-save {
+            padding: 9px 24px;
+            border: none;
+            border-radius: 8px;
+            background: var(--primary);
+            font-size: 13px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            color: #fff;
+            transition: background 0.2s;
+        }
+        .btn-save:hover {
+            background: var(--primary-dark);
+        }
+        .btn-save:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .modal .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        /* Mobile */
+        @media (max-width: 640px) {
+            body {
+                padding: 12px;
+            }
+            .header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .header-right {
+                flex-wrap: wrap;
+            }
+            .stats {
+                flex: 1;
+            }
+            .stat-badge {
+                flex: 1;
+                text-align: center;
+                font-size: 11px;
+                padding: 5px 8px;
+            }
+            table {
+                font-size: 12px;
+                min-width: 900px;
+            }
+            thead th,
+            tbody td {
+                padding: 8px 8px;
+            }
+            .modal {
+                padding: 20px 16px 16px;
+            }
+            .modal .form-row {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+        }
+        /* ─── Search & Filter Bar ────────────────────────── */
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 16px;
+            align-items: center;
+        }
+
+        .toolbar .search-wrap {
+            flex: 1 1 220px;
+            position: relative;
+            min-width: 180px;
+        }
+
+        .toolbar .search-wrap input {
+            width: 100%;
+            padding: 9px 12px 9px 36px;
+            font-size: 14px;
+            font-family: inherit;
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            background: var(--card);
+            color: var(--text);
+            transition: border-color 0.2s;
+        }
+
+        .toolbar .search-wrap input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(26, 86, 219, 0.10);
+        }
+
+        .toolbar .search-wrap .search-icon {
+            position: absolute;
+            left: 11px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 15px;
+            pointer-events: none;
+        }
+
+        .toolbar select,
+        .toolbar input[type="date"] {
+            padding: 9px 12px;
+            font-size: 13px;
+            font-family: inherit;
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            background: var(--card);
+            color: var(--text);
+            transition: border-color 0.2s;
+        }
+
+        .toolbar select:focus,
+        .toolbar input[type="date"]:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(26, 86, 219, 0.10);
+        }
+
+        .toolbar select {
+            min-width: 170px;
+        }
+
+        .toolbar input[type="date"] {
+            min-width: 140px;
+        }
+
+        .btn-today {
+            padding: 9px 18px;
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            background: var(--card);
+            font-size: 13px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            color: var(--text);
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .btn-today:hover {
+            background: var(--bg);
+        }
+
+        .btn-today.active {
+            background: #dc2626;
+            color: #fff;
+            border-color: #dc2626;
+        }
+
+        .btn-today.active:hover {
+            background: #b91c1c;
+        }
+
+        .toolbar .result-count {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-left: auto;
+            white-space: nowrap;
+        }
+
+        @media (max-width: 640px) {
+            .toolbar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .toolbar .search-wrap {
+                flex: 1 1 auto;
+            }
+            .toolbar select,
+            .toolbar input[type="date"] {
+                width: 100%;
+            }
+            .toolbar .result-count {
+                margin-left: 0;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-left">
+                <div class="logo">
+                    <img src="company_logo.jpeg" alt="Digital Nasional Berhad" style="height:44px;width:auto;" />
+                </div>
+                <div>
+                    <h1>Admin Dashboard</h1>
+                    <div class="subtitle">Digital Nasional Berhad — Visitor Management</div>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="stats">
+                    <span class="stat-badge registered" id="statRegistered">0 Registered</span>
+                    <span class="stat-badge accepted" id="statAccepted">0 Accepted</span>
+                    <span class="stat-badge logged-off" id="statLogoff">0 Logged Off</span>
+                </div>
+                <button class="btn-refresh" id="refreshBtn" onclick="loadGuests()">⟳ Refresh</button>
+            </div>
+        </div>
+
+        <!-- Alert -->
+        <div id="alert" class="alert"></div>
+
+        <!-- Toolbar: Search + Filters -->
+        <div class="toolbar">
+            <div class="search-wrap">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="searchInput" placeholder="Search Name, ID, Contact, Visiting..." autocomplete="off" />
+            </div>
+            <select id="dateFilter">
+                <option value="all">All Records</option>
+                <option value="today">Accepted Today</option>
+                <option value="thisweek">Accepted This Week</option>
+                <option value="thismonth">Accepted This Month</option>
+                <option value="custom">Custom Date...</option>
+            </select>
+            <input type="date" id="customDate" style="display:none;" />
+            <button class="btn-today" id="todayBtn">🟢 Today's Active</button>
+            <span class="result-count" id="resultCount">Showing all records</span>
+        </div>
+
+        <!-- Table -->
+        <div class="table-wrapper">
+            <div id="loadingState" class="loading-overlay">
+                <div class="spinner"></div>
+                Loading guests...
+            </div>
+            <div id="emptyState" class="empty-state" style="display:none;">
+                <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 14l-5-5 1.41-1.41L12 14.17l4.59-4.58L18 11l-6 6z"/></svg>
+                <h3>No visitors registered yet</h3>
+                <p>Waiting for visitors to register via the registration page.</p>
+            </div>
+            <div id="tableContainer" style="display:none;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Name / ID</th>
+                            <th>Contact</th>
+                            <th>Visiting</th>
+                            <th>Purpose</th>
+                            <th>Remark</th>
+                            <th>Registered</th>
+                            <th>Accepted</th>
+                            <th>Logged Off</th>
+                            <th>Actions</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="guestsBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div style="text-align: center; margin-top: 16px; font-size: 12px; color: var(--text-muted);">
+            &copy; 2026 Digital Nasional Berhad [201701005338 (1219503-P)] All Rights Reserved
+        </div>
+    </div>
+
+    <!-- ─── Edit Modal ───────────────────────────────────── -->
+    <div class="modal-overlay" id="editModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>Edit Guest Details</h2>
+                <button class="modal-close" onclick="closeEditModal()">✕</button>
+            </div>
+            <form id="editForm" onsubmit="saveEdit(event)">
+                <input type="hidden" id="editGuestId" />
+                <div class="form-group">
+                    <label for="editFullName">Full Name (as per passport)</label>
+                    <input type="text" id="editFullName" required />
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="editIdNumber">Identity / Passport No.</label>
+                        <input type="text" id="editIdNumber" required />
+                    </div>
+                    <div class="form-group">
+                        <label for="editMobile">Mobile Phone</label>
+                        <input type="tel" id="editMobile" required />
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="editCountry">Country</label>
+                    <select id="editCountry" required>
+                        <option value="">— Select country —</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="editVisiting">Who will you be visiting today?</label>
+                    <input type="text" id="editVisiting" required />
+                </div>
+                <div class="form-group">
+                    <label for="editPurpose">Purpose of the Meeting</label>
+                    <input type="text" id="editPurpose" required />
+                </div>
+                <div class="form-group">
+                    <label for="editRemark">Remark <span style="color:var(--text-muted);font-weight:400;">(admin notes)</span></label>
+                    <textarea id="editRemark" placeholder="Any additional notes from receptionist..."></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-cancel" onclick="closeEditModal()">Cancel</button>
+                    <button type="submit" class="btn-save" id="saveBtn">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ─── Accept Confirmation Modal ────────────────────── -->
+    <div class="modal-overlay accept-modal" id="acceptModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>Confirm Guest Acceptance</h2>
+                <button class="modal-close" onclick="closeAcceptModal()">✕</button>
+            </div>
+            <div class="guest-summary" id="acceptGuestSummary">
+                <!-- Dynamically filled -->
+            </div>
+            <ul class="reminder-list">
+                <li><strong>Check Name & ID:</strong> Have you verified the guest's full name matches their official ID (passport / NRIC)?</li>
+                <li><strong>Valid DNB Staff:</strong> Ensure the person they are visiting is a valid DNB staff member.</li>
+                <li><strong>Optional Remark:</strong> Add any notes below if needed (can be left empty).</li>
+            </ul>
+            <div class="form-group">
+                <label for="acceptRemark">Remark <span style="color:var(--text-muted);font-weight:400;">(optional notes)</span></label>
+                <textarea id="acceptRemark" placeholder="e.g. VIP guest, escorted to 5th floor, security badge issued..."></textarea>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-cancel" onclick="closeAcceptModal()">Cancel</button>
+                <button type="button" class="btn-confirm-accept" id="confirmAcceptBtn" onclick="confirmAccept()">
+                    <span class="btn-text">✓ Confirm & Accept</span>
+                    <span class="spinner"></span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '/api';
+
+        // ─── Token management ───────────────────────────────
+        function getToken() {
+            return localStorage.getItem('adminToken');
+        }
+
+        function getAuthHeaders() {
+            const token = getToken();
+            return token ? { 'Authorization': 'Bearer ' + token } : {};
+        }
+
+        async function checkAuth() {
+            const token = getToken();
+            if (!token) {
+                window.location.href = '/login.html';
+                return false;
+            }
+            try {
+                const res = await fetch(API_BASE + '/verify', {
+                    headers: getAuthHeaders()
+                });
+                if (!res.ok) {
+                    localStorage.removeItem('adminToken');
+                    window.location.href = '/login.html';
+                    return false;
+                }
+                return true;
+            } catch (err) {
+                // If server is down, still allow the page to try loading
+                return true;
+            }
+        }
+
+        // ─── Full countries list (same as index.html) ────────────
+        const countries = [
+            "Afghanistan", "Albania", "Algeria", "Andorra", "Angola",
+            "Antigua and Barbuda", "Argentina", "Armenia", "Australia", "Austria",
+            "Azerbaijan", "Bahamas", "Bahrain", "Bangladesh", "Barbados",
+            "Belarus", "Belgium", "Belize", "Benin", "Bhutan",
+            "Bolivia", "Bosnia and Herzegovina", "Botswana", "Brazil", "Brunei",
+            "Bulgaria", "Burkina Faso", "Burundi", "Cabo Verde", "Cambodia",
+            "Cameroon", "Canada", "Central African Republic", "Chad", "Chile",
+            "China", "Colombia", "Comoros", "Congo (DRC)", "Congo (Republic)",
+            "Costa Rica", "Côte d'Ivoire", "Croatia", "Cuba", "Cyprus",
+            "Czech Republic", "Denmark", "Djibouti", "Dominica", "Dominican Republic",
+            "Ecuador", "Egypt", "El Salvador", "Equatorial Guinea", "Eritrea",
+            "Estonia", "Eswatini", "Ethiopia", "Fiji", "Finland",
+            "France", "Gabon", "Gambia", "Georgia", "Germany",
+            "Ghana", "Greece", "Grenada", "Guatemala", "Guinea",
+            "Guinea-Bissau", "Guyana", "Haiti", "Honduras", "Hungary",
+            "Iceland", "India", "Indonesia", "Iran", "Iraq",
+            "Ireland", "Israel", "Italy", "Jamaica", "Japan",
+            "Jordan", "Kazakhstan", "Kenya", "Kiribati", "Kuwait",
+            "Kyrgyzstan", "Laos", "Latvia", "Lebanon", "Lesotho",
+            "Liberia", "Libya", "Liechtenstein", "Lithuania", "Luxembourg",
+            "Madagascar", "Malawi", "Malaysia", "Maldives", "Mali",
+            "Malta", "Marshall Islands", "Mauritania", "Mauritius", "Mexico",
+            "Micronesia", "Moldova", "Monaco", "Mongolia", "Montenegro",
+            "Morocco", "Mozambique", "Myanmar", "Namibia", "Nauru",
+            "Nepal", "Netherlands", "New Zealand", "Nicaragua", "Niger",
+            "Nigeria", "North Korea", "North Macedonia", "Norway", "Oman",
+            "Pakistan", "Palau", "Palestine", "Panama", "Papua New Guinea",
+            "Paraguay", "Peru", "Philippines", "Poland", "Portugal",
+            "Qatar", "Romania", "Russia", "Rwanda", "Saint Kitts and Nevis",
+            "Saint Lucia", "Saint Vincent and the Grenadines", "Samoa",
+            "San Marino", "Sao Tome and Principe", "Saudi Arabia", "Senegal",
+            "Serbia", "Seychelles", "Sierra Leone", "Singapore", "Slovakia",
+            "Slovenia", "Solomon Islands", "Somalia", "South Africa",
+            "South Korea", "South Sudan", "Spain", "Sri Lanka", "Sudan",
+            "Suriname", "Sweden", "Switzerland", "Syria", "Taiwan",
+            "Tajikistan", "Tanzania", "Thailand", "Timor-Leste", "Togo",
+            "Tonga", "Trinidad and Tobago", "Tunisia", "Turkey", "Turkmenistan",
+            "Tuvalu", "Uganda", "Ukraine", "United Arab Emirates",
+            "United Kingdom", "United States", "Uruguay", "Uzbekistan",
+            "Vanuatu", "Vatican City", "Venezuela", "Vietnam", "Yemen",
+            "Zambia", "Zimbabwe"
+        ];
+
+        // ─── Populate country dropdown (for modal) ──────────────
+        (function populateCountries() {
+            const sel = document.getElementById('editCountry');
+            countries.forEach(c => {
+                const opt = document.createElement('option');
+                opt.value = c;
+                opt.textContent = c;
+                sel.appendChild(opt);
+            });
+        })();
+
+        // ─── Format ISO timestamp ───────────────────────────────
+        function formatTime(isoStr) {
+            if (!isoStr) return '—';
+            const d = new Date(isoStr);
+            return d.toLocaleString('en-MY', {
+                day: '2-digit', month: '2-digit', year: 'numeric',
+                hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true
+            });
+        }
+
+        // ─── Show alert ─────────────────────────────────────────
+        function showAlert(message, type) {
+            const el = document.getElementById('alert');
+            el.className = 'alert ' + type;
+            el.textContent = message;
+            setTimeout(() => { el.className = 'alert'; }, 4000);
+        }
+
+        // ─── Global: all guests & filtered guests ───────────────
+        let allGuests = [];
+
+        // ─── Date helpers ───────────────────────────────────────
+        function getTodayStr() {
+            const d = new Date();
+            return d.getFullYear() + '-' +
+                String(d.getMonth() + 1).padStart(2, '0') + '-' +
+                String(d.getDate()).padStart(2, '0');
+        }
+
+        function isSameDay(isoStr, dateStr) {
+            if (!isoStr) return false;
+            return isoStr.slice(0, 10) === dateStr;
+        }
+
+        function isThisWeek(isoStr) {
+            if (!isoStr) return false;
+            const d = new Date(isoStr);
+            const now = new Date();
+            const startOfWeek = new Date(now);
+            startOfWeek.setDate(now.getDate() - now.getDay());
+            startOfWeek.setHours(0, 0, 0, 0);
+            const endOfWeek = new Date(startOfWeek);
+            endOfWeek.setDate(startOfWeek.getDate() + 7);
+            return d >= startOfWeek && d < endOfWeek;
+        }
+
+        function isThisMonth(isoStr) {
+            if (!isoStr) return false;
+            const d = new Date(isoStr);
+            const now = new Date();
+            return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
+        }
+
+        // ─── Filter & render guests ─────────────────────────────
+        function filterAndRender() {
+            const tbody = document.getElementById('guestsBody');
+            const searchVal = document.getElementById('searchInput').value.toLowerCase().trim();
+            const dateFilterVal = document.getElementById('dateFilter').value;
+            const customDateVal = document.getElementById('customDate').value;
+            const todayActive = document.getElementById('todayBtn').classList.contains('active');
+            const todayStr = getTodayStr();
+
+            let filtered = allGuests;
+
+            // 1. Search filter (Name, ID, Mobile, Visiting)
+            if (searchVal) {
+                filtered = filtered.filter(g =>
+                    (g.fullName && g.fullName.toLowerCase().includes(searchVal)) ||
+                    (g.idNumber && g.idNumber.toLowerCase().includes(searchVal)) ||
+                    (g.mobile && g.mobile.toLowerCase().includes(searchVal)) ||
+                    (g.visiting && g.visiting.toLowerCase().includes(searchVal))
+                );
+            }
+
+            // 2. Today's Active filter (overrides date filter)
+            if (todayActive) {
+                filtered = filtered.filter(g => {
+                    if (g.status === 'registered') {
+                        return isSameDay(g.registrationTime, todayStr);
+                    }
+                    if (g.status === 'accepted') {
+                        return isSameDay(g.acceptedTime, todayStr);
+                    }
+                    return false;
+                });
+            } else {
+                // 3. Date filter (by acceptedTime)
+                if (dateFilterVal === 'today') {
+                    filtered = filtered.filter(g => isSameDay(g.acceptedTime, todayStr));
+                } else if (dateFilterVal === 'thisweek') {
+                    filtered = filtered.filter(g => isThisWeek(g.acceptedTime));
+                } else if (dateFilterVal === 'thismonth') {
+                    filtered = filtered.filter(g => isThisMonth(g.acceptedTime));
+                } else if (dateFilterVal === 'custom' && customDateVal) {
+                    filtered = filtered.filter(g => isSameDay(g.acceptedTime, customDateVal));
+                }
+            }
+
+            // Render
+            renderGuests(filtered, tbody);
+
+            // Update result count
+            const countEl = document.getElementById('resultCount');
+            if (allGuests.length === 0) {
+                countEl.textContent = 'No records';
+            } else if (filtered.length === allGuests.length) {
+                countEl.textContent = `Showing all ${allGuests.length} records`;
+            } else {
+                countEl.textContent = `Showing ${filtered.length} of ${allGuests.length} records`;
+            }
+
+            // Show/hide empty or table
+            const loadingEl = document.getElementById('loadingState');
+            const emptyEl = document.getElementById('emptyState');
+            const tableContainer = document.getElementById('tableContainer');
+            loadingEl.style.display = 'none';
+
+            if (filtered.length === 0) {
+                emptyEl.style.display = 'block';
+                emptyEl.querySelector('h3').textContent = 'No matching records';
+                emptyEl.querySelector('p').textContent = 'Try adjusting your search or filters.';
+                tableContainer.style.display = 'none';
+            } else {
+                emptyEl.style.display = 'none';
+                tableContainer.style.display = 'block';
+            }
+        }
+
+        // ─── Render rows into tbody ─────────────────────────────
+        function renderGuests(guests, tbody) {
+            tbody.innerHTML = '';
+
+            guests.forEach(g => {
+                const tr = document.createElement('tr');
+
+                const statusClass = g.status === 'registered' ? 'registered' :
+                    g.status === 'accepted' ? 'accepted' : 'logged-off';
+
+                const canAccept = g.status === 'registered';
+                const canLogoff = g.status === 'accepted';
+                const alreadyLoggedOff = g.status === 'logged-off';
+
+                tr.innerHTML = `
+                    <td>
+                        <div class="guest-name">${escapeHtml(g.fullName)}</div>
+                        <div class="guest-id">${escapeHtml(g.idNumber)}</div>
+                    </td>
+                    <td>
+                        <div>${escapeHtml(g.mobile)}</div>
+                        <div style="font-size:11px;color:var(--text-muted)">${escapeHtml(g.country)}</div>
+                    </td>
+                    <td>${escapeHtml(g.visiting)}</td>
+                    <td>${escapeHtml(g.purpose)}</td>
+                    <td class="remark-cell">${g.remark ? escapeHtml(g.remark) : '—'}</td>
+                    <td class="timestamp">${formatTime(g.registrationTime)}</td>
+                    <td class="timestamp">${formatTime(g.acceptedTime)}</td>
+                    <td class="timestamp">${formatTime(g.logoffTime)}</td>
+                    <td>
+                        <div class="actions">
+                            <button class="btn-action btn-accept" data-id="${g.id}" ${canAccept ? '' : 'disabled'}>
+                                ${canAccept ? '✓ Accept' : alreadyLoggedOff ? 'Done' : 'Accepted'}
+                            </button>
+                            <button class="btn-action ${alreadyLoggedOff ? 'btn-logoff-completed' : 'btn-logoff'}" data-id="${g.id}" ${canLogoff ? '' : 'disabled'}>
+                                ${alreadyLoggedOff ? '✔ Logged Off' : '✕ Logoff'}
+                            </button>
+                            <button class="btn-action btn-edit" data-id="${g.id}">
+                                ✎ Edit
+                            </button>
+                        </div>
+                    </td>
+                    <td><span class="status-badge ${statusClass}">${g.status}</span></td>
+                `;
+
+                tbody.appendChild(tr);
+            });
+
+            // Attach event listeners
+            tbody.querySelectorAll('.btn-accept:not([disabled])').forEach(btn => {
+                btn.addEventListener('click', () => handleAcceptClick(btn.dataset.id));
+            });
+            tbody.querySelectorAll('.btn-logoff:not([disabled])').forEach(btn => {
+                btn.addEventListener('click', () => logoffGuest(btn.dataset.id));
+            });
+            tbody.querySelectorAll('.btn-edit').forEach(btn => {
+                btn.addEventListener('click', () => openEditModal(btn.dataset.id));
+            });
+        }
+
+        // ─── Load guests ────────────────────────────────────────
+        async function loadGuests() {
+            const loadingEl = document.getElementById('loadingState');
+            const emptyEl = document.getElementById('emptyState');
+            const tableContainer = document.getElementById('tableContainer');
+            const tbody = document.getElementById('guestsBody');
+            const refreshBtn = document.getElementById('refreshBtn');
+
+            // Check auth first
+            if (!(await checkAuth())) return;
+
+            loadingEl.style.display = 'block';
+            emptyEl.style.display = 'none';
+            tableContainer.style.display = 'none';
+            refreshBtn.disabled = true;
+
+            try {
+                const res = await fetch(`${API_BASE}/guests`, {
+                    headers: getAuthHeaders()
+                });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                allGuests = await res.json();
+
+                loadingEl.style.display = 'none';
+
+                if (allGuests.length === 0) {
+                    emptyEl.style.display = 'block';
+                    emptyEl.querySelector('h3').textContent = 'No visitors registered yet';
+                    emptyEl.querySelector('p').textContent = 'Waiting for visitors to register via the registration page.';
+                    tableContainer.style.display = 'none';
+                    document.getElementById('resultCount').textContent = 'No records';
+                } else {
+                    filterAndRender();
+                }
+
+                updateStats(allGuests);
+            } catch (err) {
+                loadingEl.style.display = 'none';
+                emptyEl.style.display = 'block';
+                emptyEl.querySelector('h3').textContent = 'Failed to load data';
+                emptyEl.querySelector('p').textContent = err.message;
+                showAlert('Error loading guests: ' + err.message, 'error');
+            } finally {
+                refreshBtn.disabled = false;
+            }
+        }
+
+        // ─── Escape HTML ────────────────────────────────────────
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // ─── Accept guest confirmation modal ────────────────────
+        let acceptGuestId = null;
+
+        function openAcceptModal(guestId) {
+            acceptGuestId = guestId;
+            const guest = allGuests.find(g => g.id === guestId);
+            if (!guest) {
+                showAlert('❌ Guest not found.', 'error');
+                return;
+            }
+
+            // Fill guest summary
+            document.getElementById('acceptGuestSummary').innerHTML = `
+                <strong>${escapeHtml(guest.fullName)}</strong><br />
+                ID: ${escapeHtml(guest.idNumber)} &nbsp;|&nbsp; 
+                Contact: ${escapeHtml(guest.mobile)} &nbsp;|&nbsp; 
+                Country: ${escapeHtml(guest.country)}<br />
+                Visiting: <strong>${escapeHtml(guest.visiting)}</strong><br />
+                Purpose: ${escapeHtml(guest.purpose)}
+            `;
+
+            // Pre-fill any existing remark
+            document.getElementById('acceptRemark').value = guest.remark || '';
+
+            document.getElementById('acceptModal').classList.add('active');
+        }
+
+        function closeAcceptModal() {
+            document.getElementById('acceptModal').classList.remove('active');
+            acceptGuestId = null;
+        }
+
+        async function confirmAccept() {
+            const id = acceptGuestId;
+            if (!id) return;
+
+            const btn = document.getElementById('confirmAcceptBtn');
+            btn.disabled = true;
+            btn.classList.add('loading');
+
+            const remark = document.getElementById('acceptRemark').value.trim();
+
+            try {
+                // Step 1: Update remark if provided
+                if (remark) {
+                    const updateRes = await fetch(`${API_BASE}/guests/${id}/update`, {
+                        method: 'PATCH',
+                        headers: { ...getAuthHeaders(), 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ remark })
+                    });
+                    if (!updateRes.ok) {
+                        const errData = await updateRes.json().catch(() => ({}));
+                        throw new Error(errData.message || 'Failed to update remark');
+                    }
+                }
+
+                // Step 2: Accept the guest
+                const acceptRes = await fetch(`${API_BASE}/guests/${id}/accept`, {
+                    method: 'PATCH',
+                    headers: getAuthHeaders()
+                });
+                const acceptData = await acceptRes.json();
+                if (!acceptRes.ok) throw new Error(acceptData.message);
+
+                closeAcceptModal();
+                showAlert(`✅ ${acceptData.guest.fullName} accepted at the lobby.`, 'success');
+                loadGuests();
+            } catch (err) {
+                showAlert('❌ ' + err.message, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.classList.remove('loading');
+            }
+        }
+
+        // ─── Click handler for Accept button ────────────────────
+        // (called from event listener, replaces old acceptGuest)
+        function handleAcceptClick(id) {
+            openAcceptModal(id);
+        }
+
+        // ─── Logoff guest ───────────────────────────────────────
+        async function logoffGuest(id) {
+            try {
+                const res = await fetch(`${API_BASE}/guests/${id}/logoff`, {
+                    method: 'PATCH',
+                    headers: getAuthHeaders()
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.message);
+                showAlert(`✅ ${data.guest.fullName} logged off.`, 'success');
+                loadGuests();
+            } catch (err) {
+                showAlert('❌ ' + err.message, 'error');
+                loadGuests();
+            }
+        }
+
+        // ─── Edit Modal ─────────────────────────────────────────
+        let editingGuestId = null;
+
+        async function openEditModal(guestId) {
+            // Fetch current guest data
+            try {
+                const res = await fetch(`${API_BASE}/guests`, {
+                    headers: getAuthHeaders()
+                });
+                if (!res.ok) throw new Error('Failed to load guest data');
+                const guests = await res.json();
+                const guest = guests.find(g => g.id === guestId);
+                if (!guest) throw new Error('Guest not found');
+
+                editingGuestId = guestId;
+                document.getElementById('editGuestId').value = guestId;
+                document.getElementById('editFullName').value = guest.fullName;
+                document.getElementById('editIdNumber').value = guest.idNumber;
+                document.getElementById('editMobile').value = guest.mobile;
+                document.getElementById('editCountry').value = guest.country;
+                document.getElementById('editVisiting').value = guest.visiting;
+                document.getElementById('editPurpose').value = guest.purpose;
+                document.getElementById('editRemark').value = guest.remark || '';
+
+                document.getElementById('editModal').classList.add('active');
+            } catch (err) {
+                showAlert('❌ ' + err.message, 'error');
+            }
+        }
+
+        function closeEditModal() {
+            document.getElementById('editModal').classList.remove('active');
+            editingGuestId = null;
+        }
+
+        async function saveEdit(e) {
+            e.preventDefault();
+            const btn = document.getElementById('saveBtn');
+            btn.disabled = true;
+            btn.textContent = 'Saving...';
+
+            const id = document.getElementById('editGuestId').value;
+            const data = {
+                fullName: document.getElementById('editFullName').value.trim(),
+                idNumber: document.getElementById('editIdNumber').value.trim(),
+                mobile: document.getElementById('editMobile').value.trim(),
+                country: document.getElementById('editCountry').value,
+                visiting: document.getElementById('editVisiting').value.trim(),
+                purpose: document.getElementById('editPurpose').value.trim(),
+                remark: document.getElementById('editRemark').value.trim()
+            };
+
+            try {
+                const res = await fetch(`${API_BASE}/guests/${id}/update`, {
+                    method: 'PATCH',
+                    headers: { ...getAuthHeaders(), 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                const result = await res.json();
+                if (!res.ok) throw new Error(result.message);
+
+                showAlert(`✅ ${data.fullName} updated successfully.`, 'success');
+                closeEditModal();
+                loadGuests();
+            } catch (err) {
+                showAlert('❌ ' + err.message, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Save Changes';
+            }
+        }
+
+        // Close modals on overlay click
+        document.getElementById('editModal').addEventListener('click', (e) => {
+            if (e.target === e.currentTarget) closeEditModal();
+        });
+        document.getElementById('acceptModal').addEventListener('click', (e) => {
+            if (e.target === e.currentTarget) closeAcceptModal();
+        });
+
+        // ─── Update stats ───────────────────────────────────────
+        function updateStats(guests) {
+            const registered = guests.filter(g => g.status === 'registered').length;
+            const accepted = guests.filter(g => g.status === 'accepted').length;
+            const loggedOff = guests.filter(g => g.status === 'logged-off').length;
+
+            document.getElementById('statRegistered').textContent = registered + ' Registered';
+            document.getElementById('statAccepted').textContent = accepted + ' Accepted';
+            document.getElementById('statLogoff').textContent = loggedOff + ' Logged Off';
+        }
+
+        // ─── Wire up search/filter UI events ────────────────────
+        document.addEventListener('DOMContentLoaded', () => {
+            loadGuests();
+            setInterval(loadGuests, 10000);
+
+            // Search input: real-time filter on input
+            document.getElementById('searchInput').addEventListener('input', filterAndRender);
+
+            // Date filter dropdown: show/hide custom date picker
+            document.getElementById('dateFilter').addEventListener('change', (e) => {
+                const customDateInput = document.getElementById('customDate');
+                if (e.target.value === 'custom') {
+                    customDateInput.style.display = '';
+                } else {
+                    customDateInput.style.display = 'none';
+                    customDateInput.value = '';
+                }
+                filterAndRender();
+            });
+
+            // Custom date picker
+            document.getElementById('customDate').addEventListener('change', filterAndRender);
+
+            // Today's Active toggle
+            document.getElementById('todayBtn').addEventListener('click', () => {
+                const btn = document.getElementById('todayBtn');
+                btn.classList.toggle('active');
+                if (btn.classList.contains('active')) {
+                    btn.textContent = '🔴 Today\'s Active (ON)';
+                } else {
+                    btn.textContent = '🟢 Today\'s Active';
+                }
+                filterAndRender();
+            });
+        });
+    </script>
+</body>
+</html>

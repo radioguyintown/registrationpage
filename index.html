@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+        <title>Visitor Registration - Digital Nasional Berhad</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --primary: #1a56db;
+            --primary-dark: #1642c0;
+            --primary-light: #e8effd;
+            --bg: #f3f6fc;
+            --card: #ffffff;
+            --text: #1e293b;
+            --text-muted: #64748b;
+            --border: #d1d9e6;
+            --error: #dc2626;
+            --error-bg: #fef2f2;
+            --success: #16a34a;
+            --success-bg: #f0fdf4;
+            --radius: 12px;
+            --shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 440px;
+        }
+
+        .card {
+            background: var(--card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 28px 24px 32px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .header .logo {
+            width: auto;
+            height: auto;
+            margin-bottom: 12px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: transparent;
+            border-radius: 0;
+        }
+        .header .logo svg {
+            height: 54px;
+            width: auto;
+        }
+
+        .header h1 {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text);
+            letter-spacing: -0.3px;
+            margin-top: 8px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 5px;
+        }
+
+        .form-group label .required {
+            color: var(--error);
+            margin-left: 1px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 11px 14px;
+            font-size: 15px;
+            font-family: inherit;
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            background: #fff;
+            color: var(--text);
+            transition: border-color 0.2s, box-shadow 0.2s;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(26, 86, 219, 0.12);
+        }
+
+        .form-group input.error,
+        .form-group select.error,
+        .form-group textarea.error {
+            border-color: var(--error);
+            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.10);
+        }
+
+        .form-group .error-msg {
+            font-size: 12px;
+            color: var(--error);
+            margin-top: 4px;
+            display: none;
+        }
+
+        .form-group .error-msg.visible {
+            display: block;
+        }
+
+        .form-group select {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2364748b' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            padding-right: 36px;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 13px;
+            font-size: 16px;
+            font-weight: 600;
+            font-family: inherit;
+            color: #fff;
+            background: var(--primary);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+            margin-top: 4px;
+        }
+
+        .btn-submit:active {
+            transform: scale(0.98);
+        }
+
+        .btn-submit:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-submit:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-submit .spinner {
+            display: none;
+            width: 18px;
+            height: 18px;
+            border: 2.5px solid rgba(255, 255, 255, 0.3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+            margin: 0 auto;
+        }
+
+        .btn-submit.loading .spinner {
+            display: block;
+        }
+        .btn-submit.loading .btn-text {
+            display: none;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .alert {
+            display: none;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 16px;
+            text-align: center;
+        }
+
+        .alert.success {
+            display: block;
+            background: var(--success-bg);
+            color: var(--success);
+            border: 1px solid #bbf7d0;
+        }
+
+        .alert.error {
+            display: block;
+            background: var(--error-bg);
+            color: var(--error);
+            border: 1px solid #fecaca;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 16px;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* Mobile tweaks */
+        @media (max-width: 480px) {
+            body {
+                padding: 12px;
+            }
+            .card {
+                padding: 20px 16px 24px;
+            }
+            .header h1 {
+                font-size: 20px;
+            }
+            .form-row {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+            .form-group input,
+            .form-group select,
+            .form-group textarea {
+                font-size: 16px;
+                /* prevents iOS zoom */
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <!-- Header -->
+            <div class="header">
+                <div class="logo">
+                    <img src="company_logo.jpeg" alt="Digital Nasional Berhad" style="height:56px;width:auto;" />
+                </div>
+                <h1>Visitor Registration</h1>
+            </div>
+
+            <!-- Alert messages -->
+            <div id="alert" class="alert" role="alert"></div>
+
+            <!-- Form -->
+            <form id="visitorForm" novalidate>
+                <!-- Full Name -->
+                <div class="form-group">
+                    <label for="fullName">Full Name (as per passport) <span class="required">*</span></label>
+                    <input type="text" id="fullName" name="fullName"
+                    placeholder="e.g. Lee Wei Ming"
+                    autocomplete="name"
+                    required />
+                    <div class="error-msg" id="fullNameError">Please enter your full name.</div>
+                </div>
+
+                <!-- Identity / Passport No -->
+                <div class="form-group">
+                    <label for="idNumber">Identity No. / Passport No. <span class="required">*</span></label>
+                    <input type="text" id="idNumber" name="idNumber"
+                    placeholder="NRIC or Passport number"
+                    autocomplete="off"
+                    required />
+                    <div class="error-msg" id="idNumberError">Please enter your identity or passport number.</div>
+                </div>
+
+                <!-- Mobile Phone -->
+                <div class="form-group">
+                    <label for="mobile">Mobile Phone <span class="required">*</span></label>
+                    <input type="tel" id="mobile" name="mobile"
+                    placeholder="e.g. +60 12-345 6789"
+                    autocomplete="tel"
+                    required />
+                    <div class="error-msg" id="mobileError">Please enter a valid mobile number.</div>
+                </div>
+
+                <!-- Country -->
+                <div class="form-group">
+                    <label for="country">Country <span class="required">*</span></label>
+                    <select id="country" name="country" required>
+                        <option value="">— Select your country —</option>
+                    </select>
+                    <div class="error-msg" id="countryError">Please select your country.</div>
+                </div>
+
+                <!-- Who will they be visiting today? -->
+                <div class="form-group">
+                    <label for="visiting">Who will you be visiting today? <span class="required">*</span></label>
+                    <input type="text" id="visiting" name="visiting"
+                    placeholder="e.g. Mr. Tan, HR Department"
+                    autocomplete="off"
+                    required />
+                    <div class="error-msg" id="visitingError">Please enter who you are visiting.</div>
+                </div>
+
+                <!-- Purpose of meeting -->
+                <div class="form-group">
+                    <label for="purpose">Purpose of the Meeting <span class="required">*</span></label>
+                    <textarea id="purpose" name="purpose"
+                    placeholder="e.g. Job interview, business discussion, delivery..."
+                    required></textarea>
+                    <div class="error-msg" id="purposeError">Please state the purpose of your visit.</div>
+                </div>
+
+                <!-- Submit -->
+                <button type="submit" class="btn-submit" id="submitBtn">
+                    <span class="btn-text">Register</span>
+                    <span class="spinner"></span>
+                </button>
+            </form>
+        </div>
+
+        <div class="footer">
+            &copy; 2026 Digital Nasional Berhad [201701005338 (1219503-P)] All Rights Reserved
+        </div>
+    </div>
+
+    <script>
+        // ─── Country list (ISO 3166-1) ─────────────────────────────────────
+        const countries = [
+            "Afghanistan", "Albania", "Algeria", "Andorra", "Angola",
+            "Antigua and Barbuda", "Argentina", "Armenia", "Australia", "Austria",
+            "Azerbaijan", "Bahamas", "Bahrain", "Bangladesh", "Barbados",
+            "Belarus", "Belgium", "Belize", "Benin", "Bhutan",
+            "Bolivia", "Bosnia and Herzegovina", "Botswana", "Brazil", "Brunei",
+            "Bulgaria", "Burkina Faso", "Burundi", "Cabo Verde", "Cambodia",
+            "Cameroon", "Canada", "Central African Republic", "Chad", "Chile",
+            "China", "Colombia", "Comoros", "Congo (DRC)", "Congo (Republic)",
+            "Costa Rica", "Côte d'Ivoire", "Croatia", "Cuba", "Cyprus",
+            "Czech Republic", "Denmark", "Djibouti", "Dominica", "Dominican Republic",
+            "Ecuador", "Egypt", "El Salvador", "Equatorial Guinea", "Eritrea",
+            "Estonia", "Eswatini", "Ethiopia", "Fiji", "Finland",
+            "France", "Gabon", "Gambia", "Georgia", "Germany",
+            "Ghana", "Greece", "Grenada", "Guatemala", "Guinea",
+            "Guinea-Bissau", "Guyana", "Haiti", "Honduras", "Hungary",
+            "Iceland", "India", "Indonesia", "Iran", "Iraq",
+            "Ireland", "Israel", "Italy", "Jamaica", "Japan",
+            "Jordan", "Kazakhstan", "Kenya", "Kiribati", "Kuwait",
+            "Kyrgyzstan", "Laos", "Latvia", "Lebanon", "Lesotho",
+            "Liberia", "Libya", "Liechtenstein", "Lithuania", "Luxembourg",
+            "Madagascar", "Malawi", "Malaysia", "Maldives", "Mali",
+            "Malta", "Marshall Islands", "Mauritania", "Mauritius", "Mexico",
+            "Micronesia", "Moldova", "Monaco", "Mongolia", "Montenegro",
+            "Morocco", "Mozambique", "Myanmar", "Namibia", "Nauru",
+            "Nepal", "Netherlands", "New Zealand", "Nicaragua", "Niger",
+            "Nigeria", "North Korea", "North Macedonia", "Norway", "Oman",
+            "Pakistan", "Palau", "Palestine", "Panama", "Papua New Guinea",
+            "Paraguay", "Peru", "Philippines", "Poland", "Portugal",
+            "Qatar", "Romania", "Russia", "Rwanda", "Saint Kitts and Nevis",
+            "Saint Lucia", "Saint Vincent and the Grenadines", "Samoa",
+            "San Marino", "Sao Tome and Principe", "Saudi Arabia", "Senegal",
+            "Serbia", "Seychelles", "Sierra Leone", "Singapore", "Slovakia",
+            "Slovenia", "Solomon Islands", "Somalia", "South Africa",
+            "South Korea", "South Sudan", "Spain", "Sri Lanka", "Sudan",
+            "Suriname", "Sweden", "Switzerland", "Syria", "Taiwan",
+            "Tajikistan", "Tanzania", "Thailand", "Timor-Leste", "Togo",
+            "Tonga", "Trinidad and Tobago", "Tunisia", "Turkey", "Turkmenistan",
+            "Tuvalu", "Uganda", "Ukraine", "United Arab Emirates",
+            "United Kingdom", "United States", "Uruguay", "Uzbekistan",
+            "Vanuatu", "Vatican City", "Venezuela", "Vietnam", "Yemen",
+            "Zambia", "Zimbabwe"
+        ];
+
+        // ─── Populate country dropdown ────────────────────────────────────
+        const countrySelect = document.getElementById('country');
+        countries.forEach(c => {
+            const opt = document.createElement('option');
+            opt.value = c;
+            opt.textContent = c;
+            if (c === 'Malaysia') opt.selected = true;
+            countrySelect.appendChild(opt);
+        });
+
+        // ─── Form submission ──────────────────────────────────────────────
+        const form = document.getElementById('visitorForm');
+        const alertEl = document.getElementById('alert');
+        const submitBtn = document.getElementById('submitBtn');
+
+        const fields = [
+            { id: 'fullName', errorId: 'fullNameError', label: 'Full Name' },
+            { id: 'idNumber', errorId: 'idNumberError', label: 'Identity / Passport No' },
+            { id: 'mobile', errorId: 'mobileError', label: 'Mobile Phone' },
+            { id: 'country', errorId: 'countryError', label: 'Country' },
+            { id: 'visiting', errorId: 'visitingError', label: 'Who you are visiting' },
+            { id: 'purpose', errorId: 'purposeError', label: 'Purpose of Meeting' },
+        ];
+
+        function showFieldError(input, errorEl) {
+            input.classList.add('error');
+            errorEl.classList.add('visible');
+        }
+
+        function clearFieldError(input, errorEl) {
+            input.classList.remove('error');
+            errorEl.classList.remove('visible');
+        }
+
+        // Real-time validation on blur
+        fields.forEach(({ id, errorId }) => {
+            const input = document.getElementById(id);
+            const error = document.getElementById(errorId);
+            input.addEventListener('blur', () => {
+                if (!input.value.trim()) {
+                    showFieldError(input, error);
+                } else {
+                    clearFieldError(input, error);
+                }
+            });
+            input.addEventListener('input', () => {
+                if (input.value.trim()) {
+                    clearFieldError(input, error);
+                }
+            });
+        });
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            // Hide previous alert
+            alertEl.className = 'alert';
+            alertEl.textContent = '';
+
+            // Validate all fields
+            let isValid = true;
+            fields.forEach(({ id, errorId }) => {
+                const input = document.getElementById(id);
+                const error = document.getElementById(errorId);
+                if (!input.value.trim()) {
+                    showFieldError(input, error);
+                    isValid = false;
+                } else {
+                    clearFieldError(input, error);
+                }
+            });
+
+            if (!isValid) {
+                alertEl.className = 'alert error';
+                alertEl.textContent = 'Please fill in all required fields.';
+                return;
+            }
+
+            // Gather data
+            const data = {
+                fullName: document.getElementById('fullName').value.trim(),
+                idNumber: document.getElementById('idNumber').value.trim(),
+                mobile: document.getElementById('mobile').value.trim(),
+                country: document.getElementById('country').value,
+                visiting: document.getElementById('visiting').value.trim(),
+                purpose: document.getElementById('purpose').value.trim(),
+                timestamp: new Date().toISOString(),
+            };
+
+            // Show loading
+            submitBtn.disabled = true;
+            submitBtn.classList.add('loading');
+
+            try {
+                // ─── Send data to server (POST) ──────────────────────
+                const response = await fetch('/api/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data),
+                });
+
+                if (!response.ok) {
+                    const errData = await response.json().catch(() => ({}));
+                    throw new Error(errData.message || `Server responded with ${response.status}`);
+                }
+
+                // Success
+                alertEl.className = 'alert success';
+                alertEl.textContent = '✅ Registration successful! Thank you for registering.';
+                form.reset();
+                // Reset country to default
+                countrySelect.value = 'Malaysia';
+                // Clear any error states
+                fields.forEach(({ id, errorId }) => {
+                    clearFieldError(document.getElementById(id), document.getElementById(errorId));
+                });
+
+            } catch (err) {
+                alertEl.className = 'alert error';
+                alertEl.textContent = `❌ ${err.message || 'Something went wrong. Please try again.'}`;
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.classList.remove('loading');
+            }
+        });
+    </script>
+</body>
+</html>

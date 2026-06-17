@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+        <title>Admin Login - Digital Nasional Berhad</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        :root {
+            --primary: #1a56db;
+            --primary-dark: #1642c0;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #1e293b;
+            --text-muted: #64748b;
+            --border: #d1d9e6;
+            --error: #dc2626;
+            --error-bg: #fef2f2;
+            --radius: 12px;
+            --shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
+        }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .card {
+            background: var(--card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 32px 28px;
+            width: 100%;
+            max-width: 380px;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+        .header .logo {
+            height: 48px;
+            width: auto;
+            margin-bottom: 10px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: transparent;
+            border-radius: 0;
+        }
+        .header .logo svg { height: 48px; width: auto; }
+        .header h1 { font-size: 20px; font-weight: 700; }
+        .header p { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+        .form-group { margin-bottom: 14px; }
+        .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+        .form-group input {
+            width: 100%;
+            padding: 10px 14px;
+            font-size: 15px;
+            font-family: inherit;
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            transition: border-color 0.2s;
+        }
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(26, 86, 219, 0.12);
+        }
+        .btn-login {
+            width: 100%;
+            padding: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            font-family: inherit;
+            color: #fff;
+            background: var(--primary);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 4px;
+        }
+        .btn-login:hover { background: var(--primary-dark); }
+        .btn-login:disabled { opacity: 0.6; cursor: not-allowed; }
+        .error-msg {
+            display: none;
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            background: var(--error-bg);
+            color: var(--error);
+            border: 1px solid #fecaca;
+            text-align: center;
+            margin-bottom: 14px;
+        }
+        .error-msg.visible { display: block; }
+        .spinner {
+            display: none;
+            width: 18px;
+            height: 18px;
+            border: 2.5px solid rgba(255,255,255,0.3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+            margin: 0 auto;
+        }
+        .btn-login.loading .spinner { display: block; }
+        .btn-login.loading .btn-text { display: none; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .footer { text-align: center; margin-top: 16px; font-size: 12px; color: var(--text-muted); }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="header">
+            <div class="logo">
+                <img src="company_logo.jpeg" alt="Digital Nasional Berhad" style="height:48px;width:auto;" />
+            </div>
+            <h1>Admin Login</h1>
+            <p>Digital Nasional Berhad — Visitor Management</p>
+        </div>
+        <div id="errorMsg" class="error-msg"></div>
+        <form id="loginForm" onsubmit="handleLogin(event)">
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" placeholder="Enter admin username" autocomplete="username" required />
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" placeholder="Enter password" autocomplete="current-password" required />
+            </div>
+            <button type="submit" class="btn-login" id="loginBtn">
+                <span class="btn-text">Login</span>
+                <span class="spinner"></span>
+            </button>
+        </form>
+        <div class="footer">&copy; 2026 Digital Nasional Berhad [201701005338 (1219503-P)] All Rights Reserved</div>
+    </div>
+    <script>
+        async function handleLogin(e) {
+            e.preventDefault();
+            const btn = document.getElementById('loginBtn');
+            const errorEl = document.getElementById('errorMsg');
+            errorEl.className = 'error-msg';
+            btn.disabled = true;
+            btn.classList.add('loading');
+
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value.trim();
+
+            try {
+                const res = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                const data = await res.json();
+
+                if (!res.ok) throw new Error(data.message || 'Login failed');
+
+                // Store token
+                localStorage.setItem('adminToken', data.token);
+
+                // Redirect to admin dashboard
+                window.location.href = '/admin.html';
+            } catch (err) {
+                errorEl.className = 'error-msg visible';
+                errorEl.textContent = err.message;
+            } finally {
+                btn.disabled = false;
+                btn.classList.remove('loading');
+            }
+        }
+    </script>
+</body>
+</html>
